@@ -475,22 +475,6 @@ def _merge_lines_loop(n, unique_dict):
 
     outlist.add(current_edge1)
 
-    while True:
-        if (
-            isinstance(unique_dict[current_edge1][6], int)
-            and unique_dict[current_edge1][6] not in outlist
-        ):
-            current_edge1 = unique_dict[current_edge1][6]
-            outlist.add(current_edge1)
-        elif (
-            isinstance(unique_dict[current_edge1][7], int)
-            and unique_dict[current_edge1][7] not in outlist
-        ):
-            current_edge1 = unique_dict[current_edge1][7]
-            outlist.add(current_edge1)
-        else:
-            break
-
     current_edge1 = n
     while True:
         if (
