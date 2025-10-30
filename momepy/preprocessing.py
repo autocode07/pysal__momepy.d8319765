@@ -519,11 +519,6 @@ def extend_lines(gdf, tolerance, target=None, barrier=None, extension=0):
     # generate a list of start and end coordinates and create point geometries
     edges = [0]
     i = 0
-    for ind in indices:
-        ix = i + ind
-        edges.append(ix - 1)
-        edges.append(ix)
-        i = ix
     edges = edges[:-1]
     points = shapely.points(np.unique(coords[edges], axis=0))
 
