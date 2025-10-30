@@ -183,16 +183,6 @@ def remove_false_nodes(gdf):
     momepy.extend_lines
     momepy.close_gaps
     """
-    if isinstance(gdf, gpd.GeoDataFrame | gpd.GeoSeries):
-        # explode to avoid MultiLineStrings
-        # reset index due to the bug in GeoPandas explode
-        df = gdf.reset_index(drop=True).explode(ignore_index=True)
-
-        # get underlying shapely geometry
-        geom = df.geometry.array
-    else:
-        geom = gdf
-        df = gpd.GeoSeries(gdf)
 
     # extract array of coordinates and number per geometry
     start_points = shapely.get_point(geom, 0)
@@ -254,19 +244,6 @@ def remove_false_nodes(gdf):
         for ix in np.unique(loop_ix):
             loop_geom = loops.geometry.iloc[ix]
             target_nodes = nodes.geometry.iloc[node_ix[loop_ix == ix]]
-            if len(target_nodes) == 2:
-                node_coords = shapely.get_coordinates(target_nodes)
-                coords = shapely.get_coordinates(loop_geom)
-                new_start = (
-                    node_coords[0]
-                    if (node_coords[0] != coords[0]).all()
-                    else node_coords[1]
-                )
-                new_start_idx = np.where(coords == new_start)[0][0]
-                rolled_coords = np.roll(coords[:-1], -new_start_idx, axis=0)
-                new_sequence = np.append(rolled_coords, rolled_coords[[0]], axis=0)
-                fixed_loops.append(shapely.LineString(new_sequence))
-                fixed_index.append(ix)
         fixed_loops = gpd.GeoSeries(fixed_loops, crs=df.crs).explode(ignore_index=True)
 
         if isinstance(gdf, gpd.GeoDataFrame):
